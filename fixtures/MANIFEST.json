@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "generator": "fixtures/generate_fixtures.py",
+  "fixtures": [
+    {
+      "path": "fixtures/deleted_cp850/deleted_cp850.dbf",
+      "size_bytes": 374,
+      "sha256": "c33ff494672c4c7a08d84a0ce6b7a3803c2431e1bbadce958a8766ff24564149",
+      "description": "Tabla DBF con codepage CP850 (0x02), caracteres españoles y 4 registros (2 activos, 2 borrados lógicos 0x2A)."
+    },
+    {
+      "path": "fixtures/memo_nulls/memo_nulls.dbf",
+      "size_bytes": 515,
+      "sha256": "c3692453bf8318f01cc94ed522fc3b7141c7fd391ea4f104f9edf8eb1138fbf4",
+      "description": "Tabla VFP 9 (0x30) con backlink de 263 bytes, campo entero I, campos nullables C/M, _NullFlags y 3 registros activos."
+    },
+    {
+      "path": "fixtures/memo_nulls/memo_nulls.fpt",
+      "size_bytes": 768,
+      "sha256": "5d19bd8ae173ecf34358c9d0f6b28b127bdd335011872ef19397f92492fc7778",
+      "description": "Archivo memo FPT (bloques de 64 bytes) asociado a memo_nulls.dbf con memos de 1 y 2 bloques."
+    },
+    {
+      "path": "fixtures/simple/simple.dbf",
+      "size_bytes": 300,
+      "sha256": "d677759553607c98d26fd844d808eee6c846cac37a0799d53889dc40adfd6d0d",
+      "description": "Tabla DBF simple con campos ID (N(6,0)), NAME (C(30)), CREATED (D, incluye fecha vacía) y ACTIVE (L), 3 registros activos."
+    }
+  ]
+}

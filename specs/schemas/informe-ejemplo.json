@@ -1,0 +1,537 @@
+{
+  "schema_version": 1,
+  "run_id": "20261213-060000-tastrade-ejemplo",
+  "generado_en": "2026-12-13T06:00:00Z",
+  "herramienta": {
+    "version": "0.1.0",
+    "commit": "0000000"
+  },
+  "proyecto": {
+    "nombre": "tastrade_ejemplo",
+    "ruta": "fixtures/tastrade_ejemplo",
+    "archivos": [
+      {
+        "id": "arch:data/tastrade.dbc",
+        "ruta_relativa": "data/tastrade.dbc",
+        "tipo": "dbc",
+        "estado": "soportado",
+        "tamano_bytes": 16384,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:data/customers.dbf",
+        "ruta_relativa": "data/customers.dbf",
+        "tipo": "dbf",
+        "estado": "soportado",
+        "tamano_bytes": 24576,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:data/orders.dbf",
+        "ruta_relativa": "data/orders.dbf",
+        "tipo": "dbf",
+        "estado": "soportado",
+        "tamano_bytes": 32768,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:data/orders.fpt",
+        "ruta_relativa": "data/orders.fpt",
+        "tipo": "fpt",
+        "estado": "soportado",
+        "tamano_bytes": 8192,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:forms/frm_orders.scx",
+        "ruta_relativa": "forms/frm_orders.scx",
+        "tipo": "scx",
+        "estado": "soportado",
+        "tamano_bytes": 12288,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:libs/tsbase.vcx",
+        "ruta_relativa": "libs/tsbase.vcx",
+        "tipo": "vcx",
+        "estado": "soportado",
+        "tamano_bytes": 10240,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:reports/rpt_invoice.frx",
+        "ruta_relativa": "reports/rpt_invoice.frx",
+        "tipo": "frx",
+        "estado": "soportado",
+        "tamano_bytes": 9216,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:progs/calc_totals.prg",
+        "ruta_relativa": "progs/calc_totals.prg",
+        "tipo": "prg",
+        "estado": "soportado",
+        "tamano_bytes": 3420,
+        "incluido_en_pjx": true
+      },
+      {
+        "id": "arch:bin/legacy_helper.app",
+        "ruta_relativa": "bin/legacy_helper.app",
+        "tipo": "binario",
+        "estado": "no_soportado",
+        "tamano_bytes": 65536,
+        "incluido_en_pjx": false,
+        "observaciones": "Binario compilado sin fuentes"
+      }
+    ],
+    "conteos_por_tipo": {
+      "dbc": 1,
+      "dbf": 2,
+      "fpt": 1,
+      "scx": 1,
+      "vcx": 1,
+      "frx": 1,
+      "prg": 1,
+      "binario": 1
+    }
+  },
+  "datos": {
+    "tabla": [
+      {
+        "id": "tbl:data/customers.dbf",
+        "nombre": "customers",
+        "ruta_relativa": "data/customers.dbf",
+        "dbc": "data/tastrade.dbc",
+        "registros_total": 91,
+        "registros_legibles": 91,
+        "registros_activos": 89,
+        "registros_borrados": 2,
+        "codepage_byte": "0x02",
+        "codepage_nombre": "cp850",
+        "tiene_memo": false,
+        "tiene_null_flags": false,
+        "pk_candidata": "customer_id",
+        "campos": [
+          {
+            "nombre": "customer_id",
+            "tipo": "C",
+            "longitud": 6,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": false
+          },
+          {
+            "nombre": "company_name",
+            "tipo": "C",
+            "longitud": 40,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": false
+          },
+          {
+            "nombre": "created_at",
+            "tipo": "D",
+            "longitud": 8,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": false
+          }
+        ],
+        "advertencias": []
+      },
+      {
+        "id": "tbl:data/orders.dbf",
+        "nombre": "orders",
+        "ruta_relativa": "data/orders.dbf",
+        "dbc": "data/tastrade.dbc",
+        "registros_total": 120,
+        "registros_legibles": 120,
+        "registros_activos": 118,
+        "registros_borrados": 2,
+        "codepage_byte": "0x00",
+        "codepage_nombre": "desconocido",
+        "tiene_memo": true,
+        "tiene_null_flags": true,
+        "pk_candidata": "order_id",
+        "campos": [
+          {
+            "nombre": "order_id",
+            "tipo": "I",
+            "longitud": 4,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": false
+          },
+          {
+            "nombre": "customer_id",
+            "tipo": "C",
+            "longitud": 6,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": false
+          },
+          {
+            "nombre": "order_date",
+            "tipo": "D",
+            "longitud": 8,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": false
+          },
+          {
+            "nombre": "total_amount",
+            "tipo": "Y",
+            "longitud": 8,
+            "decimales": 4,
+            "nullable": false,
+            "sistema": false
+          },
+          {
+            "nombre": "notes",
+            "tipo": "M",
+            "longitud": 4,
+            "decimales": 0,
+            "nullable": true,
+            "sistema": false
+          },
+          {
+            "nombre": "_NullFlags",
+            "tipo": "0",
+            "longitud": 1,
+            "decimales": 0,
+            "nullable": false,
+            "sistema": true
+          }
+        ],
+        "advertencias": [
+          "Codepage 0x00 no declarado en header; se asumió cp850"
+        ]
+      }
+    ],
+    "vista": [
+      {
+        "id": "view:data/tastrade.dbc#v_open_orders",
+        "nombre": "v_open_orders",
+        "dbc": "data/tastrade.dbc",
+        "tablas_origen": ["orders", "customers"],
+        "sql": "SELECT orders.order_id, customers.company_name, orders.total_amount FROM orders INNER JOIN customers ON orders.customer_id = customers.customer_id"
+      }
+    ],
+    "relacion": [
+      {
+        "id": "rel:data/tastrade.dbc#customers_orders",
+        "dbc": "data/tastrade.dbc",
+        "tabla_padre": "customers",
+        "tabla_hija": "orders",
+        "expresion_padre": "customer_id",
+        "expresion_hija": "customer_id",
+        "indice_padre": "pk_cust",
+        "indice_hija": "fk_cust",
+        "integridad_referencial": "RESTRICT"
+      }
+    ],
+    "indice": [
+      {
+        "id": "idx:data/customers.cdx#pk_cust",
+        "nombre": "pk_cust",
+        "tabla": "customers",
+        "archivo": "data/customers.cdx",
+        "expresion": "customer_id",
+        "tipo": "primary"
+      },
+      {
+        "id": "idx:data/orders.cdx#pk_order",
+        "nombre": "pk_order",
+        "tabla": "orders",
+        "archivo": "data/orders.cdx",
+        "expresion": "order_id",
+        "tipo": "primary"
+      },
+      {
+        "id": "idx:data/orders.cdx#fk_cust",
+        "nombre": "fk_cust",
+        "tabla": "orders",
+        "archivo": "data/orders.cdx",
+        "expresion": "customer_id",
+        "tipo": "regular"
+      }
+    ],
+    "codepages": [
+      {
+        "codepage_byte": "0x02",
+        "codepage_nombre": "cp850",
+        "cantidad_tablas": 1,
+        "asumido": false
+      },
+      {
+        "codepage_byte": "0x00",
+        "codepage_nombre": "cp850",
+        "cantidad_tablas": 1,
+        "asumido": true
+      }
+    ],
+    "stored_procedures": [
+      {
+        "id": "sp:data/tastrade.dbc#new_order_id",
+        "nombre": "new_order_id",
+        "dbc": "data/tastrade.dbc",
+        "loc": 18
+      }
+    ]
+  },
+  "ui": {
+    "formulario": [
+      {
+        "id": "frm:forms/frm_orders.scx",
+        "nombre": "frm_orders",
+        "ruta_relativa": "forms/frm_orders.scx",
+        "controles_total": 14,
+        "controles_legibles": 14,
+        "metodos_count": 6,
+        "loc": 95,
+        "tablas_referenciadas": ["orders", "customers"]
+      }
+    ],
+    "clase_visual": [
+      {
+        "id": "vcx:libs/tsbase.vcx#ts_grid",
+        "nombre": "ts_grid",
+        "libreria": "tsbase",
+        "ruta_relativa": "libs/tsbase.vcx",
+        "clase_padre": "grid",
+        "controles_total": 4,
+        "controles_legibles": 4,
+        "metodos_count": 3,
+        "loc": 42
+      }
+    ],
+    "control_por_tipo": {
+      "textbox": 7,
+      "label": 5,
+      "commandbutton": 4,
+      "grid": 2
+    },
+    "dataenvironment": [
+      {
+        "id": "de:forms/frm_orders.scx",
+        "formulario_id": "frm:forms/frm_orders.scx",
+        "cursores": ["orders", "customers"],
+        "relaciones": ["customers -> orders"],
+        "datasource_dinamico": false
+      }
+    ]
+  },
+  "reportes": {
+    "reporte": [
+      {
+        "id": "rpt:reports/rpt_invoice.frx",
+        "nombre": "rpt_invoice",
+        "ruta_relativa": "reports/rpt_invoice.frx",
+        "bandas_count": 5,
+        "controles_total": 18,
+        "controles_legibles": 18,
+        "tablas_referenciadas": ["orders", "customers"],
+        "campos_referenciados": ["orders.order_id", "customers.company_name", "orders.total_amount"],
+        "tiene_ole": false
+      }
+    ],
+    "expresion_riesgosa": [
+      {
+        "reporte_id": "rpt:reports/rpt_invoice.frx",
+        "archivo": "reports/rpt_invoice.frx",
+        "expresion": "calc_tax(orders.total_amount)",
+        "motivo": "expresion_no_analizada"
+      }
+    ]
+  },
+  "logica": {
+    "prg": [
+      {
+        "id": "prg:progs/calc_totals.prg",
+        "nombre": "calc_totals",
+        "ruta_relativa": "progs/calc_totals.prg",
+        "loc": 64,
+        "procedimientos_count": 1,
+        "funciones_count": 2,
+        "clases_count": 0
+      }
+    ],
+    "procedimiento": [
+      {
+        "id": "proc:progs/calc_totals.prg#recalculate_order",
+        "nombre": "recalculate_order",
+        "archivo": "progs/calc_totals.prg",
+        "linea_inicio": 5,
+        "loc": 24
+      }
+    ],
+    "funcion": [
+      {
+        "id": "func:progs/calc_totals.prg#calc_tax",
+        "nombre": "calc_tax",
+        "archivo": "progs/calc_totals.prg",
+        "linea_inicio": 31,
+        "loc": 16
+      },
+      {
+        "id": "func:progs/calc_totals.prg#apply_discount",
+        "nombre": "apply_discount",
+        "archivo": "progs/calc_totals.prg",
+        "linea_inicio": 49,
+        "loc": 15
+      }
+    ],
+    "clase": [],
+    "include": [
+      {
+        "archivo_origen": "progs/calc_totals.prg",
+        "ruta_include": "include/tastrade.h",
+        "resuelto": false
+      }
+    ],
+    "llamada": [
+      {
+        "origen": "recalculate_order",
+        "destino": "calc_tax",
+        "archivo": "progs/calc_totals.prg",
+        "linea": 18,
+        "tipo": "funcion"
+      }
+    ],
+    "loc_total": 219
+  },
+  "dependencias": {
+    "arista": [
+      {
+        "origen": "frm:forms/frm_orders.scx",
+        "destino": "tbl:data/orders.dbf",
+        "tipo": "usa_tabla"
+      },
+      {
+        "origen": "frm:forms/frm_orders.scx",
+        "destino": "vcx:libs/tsbase.vcx#ts_grid",
+        "tipo": "hereda_control"
+      },
+      {
+        "origen": "rpt:reports/rpt_invoice.frx",
+        "destino": "func:progs/calc_totals.prg#calc_tax",
+        "tipo": "invoca_funcion"
+      },
+      {
+        "origen": "tbl:data/orders.dbf",
+        "destino": "tbl:data/customers.dbf",
+        "tipo": "fk_dbc"
+      }
+    ]
+  },
+  "riesgos": {
+    "hallazgo": [
+      {
+        "id": "RSK-001",
+        "severidad": "alta",
+        "categoria": "binario_sin_fuentes",
+        "archivo": "bin/legacy_helper.app",
+        "descripcion": "Archivo binario compilado (.app) sin código fuente disponible.",
+        "recomendacion": "Sin fuentes: no migrable"
+      },
+      {
+        "id": "RSK-002",
+        "severidad": "media",
+        "categoria": "codepage_no_declarado",
+        "archivo": "data/orders.dbf",
+        "descripcion": "El header DBF declara byte de codepage 0x00 (no especificado).",
+        "recomendacion": "Encoding asumido: validar con el cliente"
+      }
+    ]
+  },
+  "no_soportado": {
+    "archivo": [
+      {
+        "ruta_relativa": "bin/legacy_helper.app",
+        "tipo": "binario",
+        "motivo": "Binario compilado (.app) sin fuentes: no_migrable"
+      }
+    ],
+    "motivo": [
+      {
+        "motivo": "Binario compilado (.app) sin fuentes: no_migrable",
+        "cantidad": 1
+      }
+    ]
+  },
+  "estimacion": {
+    "modulo": [
+      {
+        "nombre": "datos",
+        "horas_bajo": 4.8,
+        "horas_esperado": 8.0,
+        "horas_alto": 14.4,
+        "supuestos": [
+          "2 tablas DBC con 1 relación persistente y 1 campo memo con null flags"
+        ]
+      },
+      {
+        "nombre": "ui",
+        "horas_bajo": 7.2,
+        "horas_esperado": 12.0,
+        "horas_alto": 21.6,
+        "supuestos": [
+          "1 formulario con 14 controles y 1 clase visual base"
+        ]
+      },
+      {
+        "nombre": "reportes",
+        "horas_bajo": 3.6,
+        "horas_esperado": 6.0,
+        "horas_alto": 10.8,
+        "supuestos": [
+          "1 reporte sin controles OLE y 1 expresión personalizada"
+        ]
+      },
+      {
+        "nombre": "logica",
+        "horas_bajo": 3.0,
+        "horas_esperado": 5.0,
+        "horas_alto": 9.0,
+        "supuestos": [
+          "64 LOC en PRG y 18 LOC en stored procedures"
+        ]
+      }
+    ],
+    "total": {
+      "rango": {
+        "bajo": 18.6,
+        "esperado": 31.0,
+        "alto": 55.8
+      },
+      "supuestos": [
+        "Factores v0 sin calibrar; rango calculado como [0.6x, 1.8x] del esperado",
+        "Excluye reescritura del binario legacy_helper.app sin fuentes"
+      ],
+      "confianza": "baja",
+      "calibrado": false,
+      "fecha_calibracion": null
+    }
+  },
+  "cobertura": {
+    "archivos_total": 9,
+    "archivos_clasificados": 9,
+    "archivos_soportados": 8,
+    "archivos_no_soportados": 1,
+    "archivos_ilegibles": 0,
+    "porcentaje": 88.89
+  },
+  "transformaciones": {
+    "codepage_override": [
+      {
+        "archivo": "data/orders.dbf",
+        "codepage_declarado": "0x00",
+        "codepage_aplicado": "cp850",
+        "registros_afectados": 120,
+        "reemplazos_decodificacion": 0
+      }
+    ],
+    "campo_no_mapeado": [],
+    "memo_binario": []
+  }
+}

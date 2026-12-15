@@ -1,0 +1,1337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vfp-migrator.local/schemas/informe.schema.v1.json",
+  "title": "Informe de análisis VFP v1",
+  "description": "Contrato oficial de salida (informe.json) del analizador vfp-migrator según specs/01-spec-analizador.md §5.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "generado_en",
+    "herramienta",
+    "proyecto",
+    "datos",
+    "ui",
+    "reportes",
+    "logica",
+    "dependencias",
+    "riesgos",
+    "no_soportado",
+    "estimacion",
+    "cobertura",
+    "transformaciones"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Versión del contrato del informe."
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identificador único de la corrida."
+    },
+    "generado_en": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Marca temporal ISO 8601 UTC de generación del informe."
+    },
+    "herramienta": {
+      "$ref": "#/$defs/herramienta"
+    },
+    "proyecto": {
+      "$ref": "#/$defs/proyecto"
+    },
+    "datos": {
+      "$ref": "#/$defs/datos"
+    },
+    "ui": {
+      "$ref": "#/$defs/ui"
+    },
+    "reportes": {
+      "$ref": "#/$defs/reportes"
+    },
+    "logica": {
+      "$ref": "#/$defs/logica"
+    },
+    "dependencias": {
+      "$ref": "#/$defs/dependencias"
+    },
+    "riesgos": {
+      "$ref": "#/$defs/riesgos"
+    },
+    "no_soportado": {
+      "$ref": "#/$defs/no_soportado"
+    },
+    "estimacion": {
+      "$ref": "#/$defs/estimacion"
+    },
+    "cobertura": {
+      "$ref": "#/$defs/cobertura"
+    },
+    "transformaciones": {
+      "$ref": "#/$defs/transformaciones"
+    }
+  },
+  "$defs": {
+    "herramienta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "commit"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "proyecto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nombre", "ruta", "archivos", "conteos_por_tipo"],
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/archivo_proyecto"
+          }
+        },
+        "conteos_por_tipo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "archivo_proyecto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ruta_relativa", "tipo", "estado", "tamano_bytes"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["soportado", "no_soportado", "ilegible", "faltante"]
+        },
+        "tamano_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "incluido_en_pjx": {
+          "type": "boolean"
+        },
+        "observaciones": {
+          "type": "string"
+        }
+      }
+    },
+    "datos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tabla",
+        "vista",
+        "relacion",
+        "indice",
+        "codepages",
+        "stored_procedures"
+      ],
+      "properties": {
+        "tabla": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tabla"
+          }
+        },
+        "vista": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vista"
+          }
+        },
+        "relacion": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relacion"
+          }
+        },
+        "indice": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/indice"
+          }
+        },
+        "codepages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codepage_resumen"
+          }
+        },
+        "stored_procedures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stored_procedure"
+          }
+        }
+      }
+    },
+    "tabla": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "ruta_relativa",
+        "registros_total",
+        "registros_legibles",
+        "registros_activos",
+        "registros_borrados",
+        "codepage_byte",
+        "codepage_nombre",
+        "tiene_memo",
+        "tiene_null_flags",
+        "campos"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dbc": {
+          "type": ["string", "null"]
+        },
+        "registros_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registros_legibles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registros_activos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registros_borrados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "codepage_byte": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codepage_nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tiene_memo": {
+          "type": "boolean"
+        },
+        "tiene_null_flags": {
+          "type": "boolean"
+        },
+        "pk_candidata": {
+          "type": ["string", "null"]
+        },
+        "campos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/campo_tabla"
+          }
+        },
+        "advertencias": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "campo_tabla": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nombre", "tipo", "longitud", "decimales", "nullable"],
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "longitud": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decimales": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "sistema": {
+          "type": "boolean"
+        }
+      }
+    },
+    "vista": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "dbc", "tablas_origen", "sql"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dbc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tablas_origen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sql": {
+          "type": "string"
+        }
+      }
+    },
+    "relacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dbc",
+        "tabla_padre",
+        "tabla_hija",
+        "expresion_padre",
+        "expresion_hija"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dbc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tabla_padre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tabla_hija": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expresion_padre": {
+          "type": "string"
+        },
+        "expresion_hija": {
+          "type": "string"
+        },
+        "indice_padre": {
+          "type": "string"
+        },
+        "indice_hija": {
+          "type": "string"
+        },
+        "integridad_referencial": {
+          "type": "string"
+        }
+      }
+    },
+    "indice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "tabla", "archivo", "expresion", "tipo"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tabla": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expresion": {
+          "type": "string"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": ["primary", "candidate", "unique", "regular", "desconocido"]
+        }
+      }
+    },
+    "codepage_resumen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codepage_byte", "codepage_nombre", "cantidad_tablas", "asumido"],
+      "properties": {
+        "codepage_byte": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codepage_nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cantidad_tablas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asumido": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stored_procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "dbc", "loc"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dbc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formulario",
+        "clase_visual",
+        "control_por_tipo",
+        "dataenvironment"
+      ],
+      "properties": {
+        "formulario": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formulario"
+          }
+        },
+        "clase_visual": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clase_visual"
+          }
+        },
+        "control_por_tipo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "dataenvironment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dataenvironment"
+          }
+        }
+      }
+    },
+    "formulario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "ruta_relativa",
+        "controles_total",
+        "controles_legibles",
+        "metodos_count",
+        "loc",
+        "tablas_referenciadas"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controles_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controles_legibles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metodos_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tablas_referenciadas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "clase_visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "libreria",
+        "ruta_relativa",
+        "clase_padre",
+        "controles_total",
+        "controles_legibles",
+        "metodos_count",
+        "loc"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "libreria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clase_padre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controles_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controles_legibles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metodos_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "dataenvironment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "formulario_id", "cursores", "relaciones", "datasource_dinamico"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formulario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cursores": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relaciones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "datasource_dinamico": {
+          "type": "boolean"
+        }
+      }
+    },
+    "reportes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reporte", "expresion_riesgosa"],
+      "properties": {
+        "reporte": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reporte"
+          }
+        },
+        "expresion_riesgosa": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expresion_riesgosa"
+          }
+        }
+      }
+    },
+    "reporte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "ruta_relativa",
+        "bandas_count",
+        "controles_total",
+        "controles_legibles",
+        "tablas_referenciadas",
+        "campos_referenciados",
+        "tiene_ole"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bandas_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controles_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controles_legibles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tablas_referenciadas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "campos_referenciados": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tiene_ole": {
+          "type": "boolean"
+        }
+      }
+    },
+    "expresion_riesgosa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reporte_id", "archivo", "expresion", "motivo"],
+      "properties": {
+        "reporte_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expresion": {
+          "type": "string"
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "logica": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prg",
+        "procedimiento",
+        "funcion",
+        "clase",
+        "include",
+        "llamada",
+        "loc_total"
+      ],
+      "properties": {
+        "prg": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prg"
+          }
+        },
+        "procedimiento": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/procedimiento"
+          }
+        },
+        "funcion": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/funcion"
+          }
+        },
+        "clase": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clase_logica"
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/include_ref"
+          }
+        },
+        "llamada": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/llamada"
+          }
+        },
+        "loc_total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "prg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nombre",
+        "ruta_relativa",
+        "loc",
+        "procedimientos_count",
+        "funciones_count",
+        "clases_count"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "procedimientos_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "funciones_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clases_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "procedimiento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "archivo", "linea_inicio", "loc"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linea_inicio": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "funcion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "archivo", "linea_inicio", "loc"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linea_inicio": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "clase_logica": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nombre", "clase_padre", "archivo", "metodos_count", "loc"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clase_padre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metodos_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "include_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archivo_origen", "ruta_include", "resuelto"],
+      "properties": {
+        "archivo_origen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ruta_include": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resuelto": {
+          "type": "boolean"
+        }
+      }
+    },
+    "llamada": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origen", "destino", "archivo", "linea", "tipo"],
+      "properties": {
+        "origen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destino": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linea": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dependencias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arista"],
+      "properties": {
+        "arista": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/arista"
+          }
+        }
+      }
+    },
+    "arista": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origen", "destino", "tipo"],
+      "properties": {
+        "origen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destino": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "riesgos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hallazgo"],
+      "properties": {
+        "hallazgo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hallazgo"
+          }
+        }
+      }
+    },
+    "hallazgo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "severidad",
+        "categoria",
+        "archivo",
+        "descripcion",
+        "recomendacion"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severidad": {
+          "type": "string",
+          "enum": ["alta", "media", "baja"]
+        },
+        "categoria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "descripcion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recomendacion": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "no_soportado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archivo", "motivo"],
+      "properties": {
+        "archivo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/archivo_no_soportado"
+          }
+        },
+        "motivo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/motivo_no_soportado"
+          }
+        }
+      }
+    },
+    "archivo_no_soportado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruta_relativa", "tipo", "motivo"],
+      "properties": {
+        "ruta_relativa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "motivo_no_soportado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["motivo", "cantidad"],
+      "properties": {
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cantidad": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "estimacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modulo", "total"],
+      "properties": {
+        "modulo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modulo_estimacion"
+          }
+        },
+        "total": {
+          "$ref": "#/$defs/total_estimacion"
+        }
+      }
+    },
+    "modulo_estimacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nombre",
+        "horas_bajo",
+        "horas_esperado",
+        "horas_alto",
+        "supuestos"
+      ],
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "horas_bajo": {
+          "type": "number",
+          "minimum": 0
+        },
+        "horas_esperado": {
+          "type": "number",
+          "minimum": 0
+        },
+        "horas_alto": {
+          "type": "number",
+          "minimum": 0
+        },
+        "supuestos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "total_estimacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rango",
+        "supuestos",
+        "confianza",
+        "calibrado",
+        "fecha_calibracion"
+      ],
+      "properties": {
+        "rango": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bajo", "esperado", "alto"],
+          "properties": {
+            "bajo": {
+              "type": "number",
+              "minimum": 0
+            },
+            "esperado": {
+              "type": "number",
+              "minimum": 0
+            },
+            "alto": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "supuestos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confianza": {
+          "type": "string",
+          "enum": ["baja", "media", "alta"]
+        },
+        "calibrado": {
+          "type": "boolean"
+        },
+        "fecha_calibracion": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "cobertura": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archivos_clasificados",
+        "archivos_soportados",
+        "archivos_ilegibles",
+        "porcentaje"
+      ],
+      "properties": {
+        "archivos_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "archivos_clasificados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "archivos_soportados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "archivos_no_soportados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "archivos_ilegibles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "porcentaje": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "transformaciones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codepage_override", "campo_no_mapeado", "memo_binario"],
+      "properties": {
+        "codepage_override": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codepage_override"
+          }
+        },
+        "campo_no_mapeado": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/campo_no_mapeado"
+          }
+        },
+        "memo_binario": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memo_binario"
+          }
+        }
+      }
+    },
+    "codepage_override": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archivo",
+        "codepage_declarado",
+        "codepage_aplicado",
+        "registros_afectados",
+        "reemplazos_decodificacion"
+      ],
+      "properties": {
+        "archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codepage_declarado": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codepage_aplicado": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registros_afectados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reemplazos_decodificacion": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "campo_no_mapeado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tabla", "campo", "tipo_vfp", "motivo"],
+      "properties": {
+        "tabla": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo_vfp": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "memo_binario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tabla", "campo", "registros_afectados", "motivo"],
+      "properties": {
+        "tabla": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registros_afectados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

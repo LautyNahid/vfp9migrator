@@ -1,0 +1,31 @@
+# Artefactos generados y corridas locales
+out/
+runs/
+docs/sprints/*-resumen.md
+
+# Variables de entorno y secretos
+.env
+*.env
+!.env.example
+
+# Entornos y caches de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Dependencias y build de Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
