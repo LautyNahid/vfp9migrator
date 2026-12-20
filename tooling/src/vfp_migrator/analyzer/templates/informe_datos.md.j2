@@ -1,0 +1,83 @@
+# Informe de análisis de datos VFP — {{ informe.proyecto.nombre }}
+
+| Campo | Valor |
+|---|---|
+| Run ID | `{{ informe.run_id }}` |
+| Generado en (UTC) | `{{ informe.generado_en }}` |
+| Herramienta | `vfp-migrator {{ informe.herramienta.version }}` (`{{ informe.herramienta.commit }}`) |
+| Ruta analizada | `{{ informe.proyecto.ruta }}` |
+| Cobertura de archivos | **{{ informe.cobertura.porcentaje }}%** ({{ informe.cobertura.archivos_soportados }}/{{ informe.cobertura.archivos_total }} soportados, {{ informe.cobertura.archivos_no_soportados }} no soportados, {{ informe.cobertura.archivos_ilegibles }} ilegibles) |
+
+## 1. Resumen ejecutivo de datos
+
+- **Tablas DBF analizadas:** {{ informe.datos.tabla | length }}
+- **Vistas DBC:** {{ informe.datos.vista | length }}
+- **Relaciones persistentes DBC:** {{ informe.datos.relacion | length }}
+- **Índices DBC:** {{ informe.datos.indice | length }}
+- **Stored procedures DBC:** {{ informe.datos.stored_procedures | length }}
+- **Hallazgos de riesgo:** {{ informe.riesgos.hallazgo | length }} (Alta: {{ riesgos_alta }}, Media: {{ riesgos_media }}, Baja: {{ riesgos_baja }})
+
+## 2. Inventario de tablas DBF
+
+{% if informe.datos.tabla %}
+| Tabla | DBC | Registros (Tot / Act / Borr) | Campos | PK candidata | Codepage | Memo | NullFlags | Advertencias |
+|---|---|---:|---:|---|---|---:|---:|---:|
+{% for t in informe.datos.tabla -%}
+| `{{ t.nombre }}` | `{{ t.dbc or "libre" }}` | {{ t.registros_total }} / {{ t.registros_activos }} / {{ t.registros_borrados }} | {{ t.campos | length }} | `{{ t.pk_candidata or "-" }}` | `{{ t.codepage_nombre }}` (`{{ t.codepage_byte }}`) | {{ "sí" if t.tiene_memo else "no" }} | {{ "sí" if t.tiene_null_flags else "no" }} | {{ t.advertencias | length }} |
+{% endfor %}
+{% else %}
+No se encontraron tablas `.DBF` legibles en la ruta analizada.
+{% endif %}
+
+## 3. Codepages detectados
+
+{% if informe.datos.codepages %}
+| Byte | Encoding | Tablas | Asumido |
+|---|---|---:|---|
+{% for cp in informe.datos.codepages -%}
+| `{{ cp.codepage_byte }}` | `{{ cp.codepage_nombre }}` | {{ cp.cantidad_tablas }} | {{ "sí" if cp.asumido else "no" }} |
+{% endfor %}
+{% else %}
+Sin codepages registrados.
+{% endif %}
+
+## 4. Relaciones persistentes (.DBC)
+
+{% if informe.datos.relacion %}
+| DBC | Tabla padre | Tabla hija | Expresión padre | Expresión hija | RI |
+|---|---|---|---|---|---|
+{% for r in informe.datos.relacion -%}
+| `{{ r.dbc }}` | `{{ r.tabla_padre }}` | `{{ r.tabla_hija }}` | `{{ r.expresion_padre }}` | `{{ r.expresion_hija }}` | `{{ r.integridad_referencial or "-" }}` |
+{% endfor %}
+{% else %}
+No se detectaron relaciones persistentes en contenedores `.DBC`.
+{% endif %}
+
+## 5. Vistas y Stored Procedures (.DBC)
+
+- **Vistas:** {% if informe.datos.vista %}{% for v in informe.datos.vista %}`{{ v.nombre }}`{% if not loop.last %}, {% endif %}{% endfor %}{% else %}ninguna{% endif %}.
+- **Stored procedures:** {{ informe.datos.stored_procedures | length }} encontrados{% if informe.datos.stored_procedures %} (LOC totales: {{ sp_loc_total }}){% endif %}.
+
+## 6. Riesgos detectados
+
+{% if informe.riesgos.hallazgo %}
+| Severidad | Categoría | Archivo | Descripción | Recomendación |
+|---|---|---|---|---|
+{% for h in informe.riesgos.hallazgo -%}
+| **{{ h.severidad }}** | `{{ h.categoria }}` | `{{ h.archivo }}` | {{ h.descripcion }} | {{ h.recomendacion }} |
+{% endfor %}
+{% else %}
+No se detectaron riesgos en los archivos analizados.
+{% endif %}
+
+## 7. Archivos no soportados o ilegibles
+
+{% if informe.no_soportado.motivo %}
+| Motivo | Cantidad |
+|---|---:|
+{% for m in informe.no_soportado.motivo -%}
+| `{{ m.motivo }}` | {{ m.cantidad }} |
+{% endfor %}
+{% else %}
+Todos los archivos descubiertos fueron procesados como soportados.
+{% endif %}

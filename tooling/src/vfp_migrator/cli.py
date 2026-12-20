@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import subprocess
+import time
+from pathlib import Path
+
 import click
 
 from vfp_migrator import __version__
+from vfp_migrator.analyzer.data_analyzer import analyze_data
+from vfp_migrator.analyzer.report import write_analysis_outputs
 
 
 def _emit_placeholder(subcommand: str, planned_sprints: str) -> None:
@@ -14,6 +20,22 @@ def _emit_placeholder(subcommand: str, planned_sprints: str) -> None:
     )
 
 
+def _detect_git_commit() -> str:
+    """Obtiene el hash corto del commit actual de git si está disponible."""
+    try:
+        completed = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        commit = completed.stdout.strip()
+        return commit or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
 @click.group(help="Herramienta CLI para analizar, migrar y validar proyectos Visual FoxPro 9.")
 @click.version_option(version=__version__, prog_name="vfpmig")
 def cli() -> None:
@@ -21,9 +43,84 @@ def cli() -> None:
 
 
 @cli.command(name="analyze", help="Analiza un proyecto VFP y genera inventario y estimación.")
-def analyze() -> None:
-    """Marcador de posición del subcomando analyze."""
-    _emit_placeholder("analyze", "S2-S4")
+@click.argument("source", type=click.Path(path_type=Path))
+@click.option(
+    "--data-only",
+    is_flag=True,
+    default=False,
+    help="Analiza únicamente archivos de datos (.DBF, .FPT, .DBC, .DCT).",
+)
+@click.option(
+    "-o",
+    "--output",
+    "output_root",
+    type=click.Path(path_type=Path),
+    default=Path("out"),
+    show_default=True,
+    help="Directorio raíz donde se creará la carpeta <run-id>/ con los artefactos.",
+)
+@click.option(
+    "--run-id",
+    default=None,
+    help="Identificador explícito de corrida (útil para pruebas reproducibles).",
+)
+@click.option(
+    "--encoding",
+    "override_encoding",
+    default=None,
+    help="Override de encoding para tablas DBF (ej. cp850, cp1252).",
+)
+@click.option(
+    "--default-encoding",
+    default="cp850",
+    show_default=True,
+    help="Encoding asumido cuando el header DBF declara codepage 0x00 o desconocido.",
+)
+def analyze(
+    source: Path,
+    data_only: bool,
+    output_root: Path,
+    run_id: str | None,
+    override_encoding: str | None,
+    default_encoding: str,
+) -> None:
+    """Ejecuta el analizador en modo solo lectura sobre un directorio o archivo VFP."""
+    started = time.perf_counter()
+    mode = "data-only" if data_only else "data-only"
+    if not data_only:
+        click.echo(
+            "Nota: en esta versión el analizador ejecuta análisis de datos "
+            "(código PRG/PJX y UI SCX/VCX/FRX se incorporan en S3-S4)."
+        )
+
+    try:
+        informe = analyze_data(
+            source,
+            default_encoding=default_encoding,
+            override_encoding=override_encoding,
+            run_id=run_id,
+            git_commit=_detect_git_commit(),
+        )
+        duration = time.perf_counter() - started
+        run_dir = output_root / informe.run_id
+        written = write_analysis_outputs(
+            informe,
+            run_dir,
+            duration_seconds=duration,
+            mode=mode,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        click.echo(f"Error: {exc}", err=True)
+        raise SystemExit(1) from exc
+
+    click.echo(
+        f"Análisis completado ({mode}): {len(informe.datos.tabla)} tablas, "
+        f"{len(informe.datos.relacion)} relaciones, {len(informe.datos.vista)} vistas, "
+        f"cobertura {informe.cobertura.porcentaje}%."
+    )
+    click.echo(f"Artefactos generados en: {run_dir}")
+    for name in sorted(written):
+        click.echo(f" - {written[name]}")
 
 
 @cli.command(name="migrate", help="Migra esquema y datos VFP hacia PostgreSQL con reconciliación.")
