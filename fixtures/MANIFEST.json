@@ -3,6 +3,42 @@
   "generator": "fixtures/generate_fixtures.py",
   "fixtures": [
     {
+      "path": "fixtures/code_sample/sample.pjx",
+      "size_bytes": 755,
+      "sha256": "fa44f34b22fe612afb3763f8f0cab8555e355e4ef04766a61044080095a480d8",
+      "description": "Proyecto VFP 9 sintético (.PJX) con cabecera, 4 archivos reales y 1 referencia faltante (EC-A-09)."
+    },
+    {
+      "path": "fixtures/code_sample/sample.pjt",
+      "size_bytes": 1088,
+      "sha256": "ec11251eb46234c8cde15306ef749bfa526daf31e2921f2369639fd7e4672c88",
+      "description": "Archivo memo .PJT asociado a sample.pjx."
+    },
+    {
+      "path": "fixtures/code_sample/include/app_const.h",
+      "size_bytes": 58,
+      "sha256": "c7d5c1e31c85fc4f2ebac239e7fb273302d96a60200b50895b415f3838ae2293",
+      "description": "Archivo de cabecera #INCLUDE resuelto en code_sample."
+    },
+    {
+      "path": "fixtures/code_sample/progs/main.prg",
+      "size_bytes": 388,
+      "sha256": "0614b0387e84f519010837d8298fcea8aed8243b7c22cecedfb6039e8f840040",
+      "description": "Programa principal .PRG con #INCLUDE resuelto, SET PROCEDURE, DO, DO FORM, REPORT FORM y USE."
+    },
+    {
+      "path": "fixtures/code_sample/progs/calc_totals.prg",
+      "size_bytes": 681,
+      "sha256": "f9eec40d570d2655349b12d89cd74072796cd67eb8da4faf2e415723fdf15b85",
+      "description": "Programa .PRG con funciones, DEFINE CLASS + métodos, continuación ';', #INCLUDE ausente (EC-A-10)."
+    },
+    {
+      "path": "fixtures/code_sample/progs/legacy_io.prg",
+      "size_bytes": 388,
+      "sha256": "4e3727c37e042fa33c724b6717b5c2ee5b98f1d5712715a9080c45820f16dca8",
+      "description": "Programa .PRG con SQLEXEC, DECLARE DLL, CREATEOBJECT COM, macro '&' (EC-A-11), EVALUATE y EXECSCRIPT."
+    },
+    {
       "path": "fixtures/deleted_cp850/deleted_cp850.dbf",
       "size_bytes": 374,
       "sha256": "c33ff494672c4c7a08d84a0ce6b7a3803c2431e1bbadce958a8766ff24564149",

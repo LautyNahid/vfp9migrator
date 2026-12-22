@@ -238,6 +238,189 @@ def _generate_deleted_cp850() -> bytes:
     )
 
 
+def _generate_code_sample() -> list[tuple[str, bytes, str]]:
+    """Genera un proyecto VFP sintético con .PJX/.PJT, .PRG y .H para Sprint 3."""
+    # Memos para sample.pjt
+    memos: list[bytes] = [
+        b"sample.pjx\x00",  # 0: header NAME
+        b".\x00",  # 1: header HOMEDIR
+        b"sample.exe\x00",  # 2: header OUTFILE
+        b"Proyecto sintetico de prueba Sprint 3\x00",  # 3: header COMMENTS
+        b"progs\\main.prg\x00",  # 4
+        b"progs\\calc_totals.prg\x00",  # 5
+        b"progs\\legacy_io.prg\x00",  # 6
+        b"include\\app_const.h\x00",  # 7
+        b"progs\\missing_module.prg\x00",  # 8 (EC-A-09: ausente en disco)
+    ]
+    pjt_bytes, blks = _build_fpt(memos, block_size=64)
+
+    pjx_fields = [
+        FieldSpec("NAME", "M", 4, 0),
+        FieldSpec("TYPE", "C", 1, 0),
+        FieldSpec("EXCLUDE", "L", 1, 0),
+        FieldSpec("MAINPROG", "L", 1, 0),
+        FieldSpec("HOMEDIR", "M", 4, 0),
+        FieldSpec("OUTFILE", "M", 4, 0),
+        FieldSpec("DEBUG", "L", 1, 0),
+        FieldSpec("ENCRYPT", "L", 1, 0),
+        FieldSpec("SAVECODE", "L", 1, 0),
+        FieldSpec("COMMENTS", "M", 4, 0),
+    ]
+
+    def _pjx_row(
+        *,
+        name_blk: int,
+        type_code: str,
+        exclude: bool = False,
+        mainprog: bool = False,
+        homedir_blk: int = 0,
+        outfile_blk: int = 0,
+        debug: bool = False,
+        encrypt: bool = False,
+        savecode: bool = False,
+        comments_blk: int = 0,
+    ) -> bytes:
+        return (
+            b" "
+            + struct.pack("<I", name_blk)
+            + type_code.encode("ascii")
+            + (b"T" if exclude else b"F")
+            + (b"T" if mainprog else b"F")
+            + struct.pack("<I", homedir_blk)
+            + struct.pack("<I", outfile_blk)
+            + (b"T" if debug else b"F")
+            + (b"T" if encrypt else b"F")
+            + (b"T" if savecode else b"F")
+            + struct.pack("<I", comments_blk)
+        )
+
+    pjx_records = [
+        _pjx_row(
+            name_blk=blks[0],
+            type_code="H",
+            homedir_blk=blks[1],
+            outfile_blk=blks[2],
+            debug=True,
+            savecode=True,
+            comments_blk=blks[3],
+        ),
+        _pjx_row(name_blk=blks[4], type_code="P", mainprog=True),
+        _pjx_row(name_blk=blks[5], type_code="P"),
+        _pjx_row(name_blk=blks[6], type_code="P", exclude=True),
+        _pjx_row(name_blk=blks[7], type_code="T"),
+        _pjx_row(name_blk=blks[8], type_code="P"),
+    ]
+    pjx_bytes = _build_dbf(
+        version=0x30,
+        codepage_byte=0x03,
+        table_flags=0x02,
+        fields=pjx_fields,
+        records=pjx_records,
+        has_backlink=True,
+    )
+
+    app_const_h = "#DEFINE TAX_RATE 0.21\n#DEFINE APP_TITLE \"Tastrade Sample\"\n".encode("utf-8")
+
+    main_prg = (
+        "* Programa principal del fixture sintetico\n"
+        "#INCLUDE ../include/app_const.h\n"
+        "SET PROCEDURE TO calc_totals ADDITIVE\n"
+        "DO init_app\n"
+        "USE orders IN 0 SHARED\n"
+        "lnTotal = calc_tax(100.00)\n"
+        "DO FORM frm_orders\n"
+        "REPORT FORM rpt_invoice PREVIEW\n"
+        "\n"
+        "PROCEDURE init_app\n"
+        "    LOCAL lcStatus\n"
+        "    lcStatus = \"OK\" && comentario inline que no es macro\n"
+        "    IF NOT EMPTY(lcStatus)\n"
+        "        DO legacy_io\n"
+        "    ENDIF\n"
+        "ENDPROC\n"
+    ).encode("utf-8")
+
+    calc_totals_prg = (
+        "NOTE Modulo de calculos financieros\n"
+        "#INCLUDE missing_defs.h\n"
+        "\n"
+        "FUNCTION calc_tax(tnAmount)\n"
+        "    LOCAL lnTax\n"
+        "    IF tnAmount > 0 AND tnAmount < 100000\n"
+        "        lnTax = tnAmount * ;\n"
+        "            0.21\n"
+        "    ELSE\n"
+        "        lnTax = 0\n"
+        "    ENDIF\n"
+        "    RETURN apply_discount(lnTax, 0.05)\n"
+        "ENDFUNC\n"
+        "\n"
+        "FUNCTION apply_discount(tnValue, tnRate)\n"
+        "    RETURN ROUND(tnValue * (1 - tnRate), 2)\n"
+        "ENDFUNC\n"
+        "\n"
+        "DEFINE CLASS OrderCalculator AS Custom\n"
+        "    PROCEDURE Compute(tnSubtotal)\n"
+        "        LOCAL lnIdx\n"
+        "        FOR lnIdx = 1 TO 3\n"
+        "            tnSubtotal = tnSubtotal + 1\n"
+        "        ENDFOR\n"
+        "        RETURN tnSubtotal\n"
+        "    ENDPROC\n"
+        "    HIDDEN FUNCTION ValidateAmount(tnAmount)\n"
+        "        RETURN tnAmount >= 0\n"
+        "    ENDFUNC\n"
+        "ENDDEFINE\n"
+    ).encode("utf-8")
+
+    legacy_io_prg = (
+        "* Modulo con features riesgosas de VFP 9\n"
+        "PROCEDURE sync_external\n"
+        "    DECLARE INTEGER GetTickCount IN kernel32.dll\n"
+        "    lnConn = SQLSTRINGCONNECT(\"Driver=SQL Server\")\n"
+        "    SQLEXEC(lnConn, \"SELECT * FROM orders\", \"crsOrders\")\n"
+        "    loExcel = CREATEOBJECT(\"Excel.Application\")\n"
+        "    lcField = \"total_amount\"\n"
+        "    lnVal = &lcField.\n"
+        "    lnEval = EVALUATE(\"1 + 2\")\n"
+        "    EXECSCRIPT(\"RETURN 42\")\n"
+        "ENDPROC\n"
+    ).encode("utf-8")
+
+    return [
+        (
+            "code_sample/sample.pjx",
+            pjx_bytes,
+            "Proyecto VFP 9 sintético (.PJX) con cabecera, 4 archivos reales y 1 referencia faltante (EC-A-09).",
+        ),
+        (
+            "code_sample/sample.pjt",
+            pjt_bytes,
+            "Archivo memo .PJT asociado a sample.pjx.",
+        ),
+        (
+            "code_sample/include/app_const.h",
+            app_const_h,
+            "Archivo de cabecera #INCLUDE resuelto en code_sample.",
+        ),
+        (
+            "code_sample/progs/main.prg",
+            main_prg,
+            "Programa principal .PRG con #INCLUDE resuelto, SET PROCEDURE, DO, DO FORM, REPORT FORM y USE.",
+        ),
+        (
+            "code_sample/progs/calc_totals.prg",
+            calc_totals_prg,
+            "Programa .PRG con funciones, DEFINE CLASS + métodos, continuación ';', #INCLUDE ausente (EC-A-10).",
+        ),
+        (
+            "code_sample/progs/legacy_io.prg",
+            legacy_io_prg,
+            "Programa .PRG con SQLEXEC, DECLARE DLL, CREATEOBJECT COM, macro '&' (EC-A-11), EVALUATE y EXECSCRIPT.",
+        ),
+    ]
+
+
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -249,6 +432,7 @@ def main() -> None:
     deleted_dbf = _generate_deleted_cp850()
 
     outputs: list[tuple[str, bytes, str]] = [
+        *_generate_code_sample(),
         (
             "deleted_cp850/deleted_cp850.dbf",
             deleted_dbf,

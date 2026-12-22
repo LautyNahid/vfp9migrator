@@ -1,0 +1,2 @@
+#DEFINE TAX_RATE 0.21
+#DEFINE APP_TITLE "Tastrade Sample"
