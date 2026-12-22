@@ -135,13 +135,62 @@ class Reportes(_StrictModel):
     expresion_riesgosa: list[dict[str, object]] = Field(default_factory=list)
 
 
+class Prg(_StrictModel):
+    id: str
+    nombre: str
+    ruta_relativa: str
+    loc: int = Field(ge=0)
+    procedimientos_count: int = Field(ge=0)
+    funciones_count: int = Field(ge=0)
+    clases_count: int = Field(ge=0)
+
+
+class Procedimiento(_StrictModel):
+    id: str
+    nombre: str
+    archivo: str
+    linea_inicio: int = Field(ge=1)
+    loc: int = Field(ge=0)
+
+
+class Funcion(_StrictModel):
+    id: str
+    nombre: str
+    archivo: str
+    linea_inicio: int = Field(ge=1)
+    loc: int = Field(ge=0)
+
+
+class ClaseLogica(_StrictModel):
+    id: str
+    nombre: str
+    clase_padre: str
+    archivo: str
+    metodos_count: int = Field(ge=0)
+    loc: int = Field(ge=0)
+
+
+class IncludeRef(_StrictModel):
+    archivo_origen: str
+    ruta_include: str
+    resuelto: bool
+
+
+class Llamada(_StrictModel):
+    origen: str
+    destino: str
+    archivo: str
+    linea: int = Field(ge=1)
+    tipo: str
+
+
 class Logica(_StrictModel):
-    prg: list[dict[str, object]] = Field(default_factory=list)
-    procedimiento: list[dict[str, object]] = Field(default_factory=list)
-    funcion: list[dict[str, object]] = Field(default_factory=list)
-    clase: list[dict[str, object]] = Field(default_factory=list)
-    include: list[dict[str, object]] = Field(default_factory=list)
-    llamada: list[dict[str, object]] = Field(default_factory=list)
+    prg: list[Prg] = Field(default_factory=list)
+    procedimiento: list[Procedimiento] = Field(default_factory=list)
+    funcion: list[Funcion] = Field(default_factory=list)
+    clase: list[ClaseLogica] = Field(default_factory=list)
+    include: list[IncludeRef] = Field(default_factory=list)
+    llamada: list[Llamada] = Field(default_factory=list)
     loc_total: int = Field(default=0, ge=0)
 
 

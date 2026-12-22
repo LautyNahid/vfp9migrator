@@ -27,14 +27,23 @@ class FptMemo:
     truncated: bool = False
 
 
+COMPANION_MEMO_EXTENSIONS: dict[str, str] = {
+    ".dbf": ".fpt",
+    ".dbc": ".dct",
+    ".pjx": ".pjt",
+    ".scx": ".sct",
+    ".vcx": ".vct",
+    ".frx": ".frt",
+    ".mnx": ".mnt",
+    ".lbx": ".lbt",
+}
+
+
 def find_companion_memo_file(table_path: Path) -> Path | None:
-    """Busca el archivo memo asociado (.fpt para .dbf, .dct para .dbc) sin distinguir mayúsculas."""
+    """Busca el archivo memo asociado (.fpt, .dct, .pjt, .sct, etc.) sin distinguir mayúsculas."""
     suffix = table_path.suffix.lower()
-    if suffix == ".dbc":
-        target_ext = ".dct"
-    elif suffix == ".dbf":
-        target_ext = ".fpt"
-    else:
+    target_ext = COMPANION_MEMO_EXTENSIONS.get(suffix)
+    if target_ext is None:
         return None
 
     expected_name = f"{table_path.stem}{target_ext}".lower()
