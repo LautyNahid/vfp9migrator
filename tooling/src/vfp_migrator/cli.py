@@ -9,7 +9,7 @@ from pathlib import Path
 import click
 
 from vfp_migrator import __version__
-from vfp_migrator.analyzer.data_analyzer import analyze_data
+from vfp_migrator.analyzer.project_analyzer import analyze_project
 from vfp_migrator.analyzer.report import write_analysis_outputs
 
 
@@ -48,7 +48,20 @@ def cli() -> None:
     "--data-only",
     is_flag=True,
     default=False,
-    help="Analiza únicamente archivos de datos (.DBF, .FPT, .DBC, .DCT).",
+    help="Analiza archivos de datos (.DBF, .FPT, .DBC, .DCT).",
+)
+@click.option(
+    "--code-only",
+    is_flag=True,
+    default=False,
+    help="Analiza archivos de código (.PJX, .PJT, .PRG, .H) y grafo de dependencias.",
+)
+@click.option(
+    "--full",
+    "full_mode",
+    is_flag=True,
+    default=False,
+    help="Ejecuta el análisis completo disponible (datos + código; UI/reportes en S4).",
 )
 @click.option(
     "-o",
@@ -68,7 +81,7 @@ def cli() -> None:
     "--encoding",
     "override_encoding",
     default=None,
-    help="Override de encoding para tablas DBF (ej. cp850, cp1252).",
+    help="Override de encoding para tablas DBF y fuentes PRG (ej. cp850, cp1252).",
 )
 @click.option(
     "--default-encoding",
@@ -79,6 +92,8 @@ def cli() -> None:
 def analyze(
     source: Path,
     data_only: bool,
+    code_only: bool,
+    full_mode: bool,
     output_root: Path,
     run_id: str | None,
     override_encoding: str | None,
@@ -86,16 +101,26 @@ def analyze(
 ) -> None:
     """Ejecuta el analizador en modo solo lectura sobre un directorio o archivo VFP."""
     started = time.perf_counter()
-    mode = "data-only" if data_only else "data-only"
-    if not data_only:
-        click.echo(
-            "Nota: en esta versión el analizador ejecuta análisis de datos "
-            "(código PRG/PJX y UI SCX/VCX/FRX se incorporan en S3-S4)."
-        )
+
+    if full_mode or (not data_only and not code_only):
+        include_data = True
+        include_code = True
+        mode = "full"
+    else:
+        include_data = data_only
+        include_code = code_only
+        if include_data and include_code:
+            mode = "data+code"
+        elif include_data:
+            mode = "data-only"
+        else:
+            mode = "code-only"
 
     try:
-        informe = analyze_data(
+        informe, graph = analyze_project(
             source,
+            include_data=include_data,
+            include_code=include_code,
             default_encoding=default_encoding,
             override_encoding=override_encoding,
             run_id=run_id,
@@ -108,6 +133,7 @@ def analyze(
             run_dir,
             duration_seconds=duration,
             mode=mode,
+            graph=graph,
         )
     except (FileNotFoundError, ValueError) as exc:
         click.echo(f"Error: {exc}", err=True)
@@ -115,7 +141,9 @@ def analyze(
 
     click.echo(
         f"Análisis completado ({mode}): {len(informe.datos.tabla)} tablas, "
-        f"{len(informe.datos.relacion)} relaciones, {len(informe.datos.vista)} vistas, "
+        f"{len(informe.logica.prg)} PRGs ({informe.logica.loc_total} LOC), "
+        f"{len(informe.dependencias.arista)} dependencias, "
+        f"{len(informe.riesgos.hallazgo)} riesgos, "
         f"cobertura {informe.cobertura.porcentaje}%."
     )
     click.echo(f"Artefactos generados en: {run_dir}")

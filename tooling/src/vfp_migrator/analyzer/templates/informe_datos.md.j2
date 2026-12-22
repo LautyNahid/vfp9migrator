@@ -1,4 +1,4 @@
-# Informe de análisis de datos VFP — {{ informe.proyecto.nombre }}
+# Informe de análisis VFP — {{ informe.proyecto.nombre }}
 
 | Campo | Valor |
 |---|---|
@@ -8,13 +8,16 @@
 | Ruta analizada | `{{ informe.proyecto.ruta }}` |
 | Cobertura de archivos | **{{ informe.cobertura.porcentaje }}%** ({{ informe.cobertura.archivos_soportados }}/{{ informe.cobertura.archivos_total }} soportados, {{ informe.cobertura.archivos_no_soportados }} no soportados, {{ informe.cobertura.archivos_ilegibles }} ilegibles) |
 
-## 1. Resumen ejecutivo de datos
+## 1. Resumen ejecutivo
 
 - **Tablas DBF analizadas:** {{ informe.datos.tabla | length }}
 - **Vistas DBC:** {{ informe.datos.vista | length }}
 - **Relaciones persistentes DBC:** {{ informe.datos.relacion | length }}
 - **Índices DBC:** {{ informe.datos.indice | length }}
 - **Stored procedures DBC:** {{ informe.datos.stored_procedures | length }}
+- **Programas PRG analizados:** {{ informe.logica.prg | length }} (LOC efectivas: {{ informe.logica.loc_total }})
+- **Procedimientos / Funciones / Clases:** {{ informe.logica.procedimiento | length }} / {{ informe.logica.funcion | length }} / {{ informe.logica.clase | length }}
+- **Dependencias (nodos / aristas):** {{ graph.nodes | length }} / {{ graph.edges | length }}
 - **Hallazgos de riesgo:** {{ informe.riesgos.hallazgo | length }} (Alta: {{ riesgos_alta }}, Media: {{ riesgos_media }}, Baja: {{ riesgos_baja }})
 
 ## 2. Inventario de tablas DBF
@@ -26,7 +29,7 @@
 | `{{ t.nombre }}` | `{{ t.dbc or "libre" }}` | {{ t.registros_total }} / {{ t.registros_activos }} / {{ t.registros_borrados }} | {{ t.campos | length }} | `{{ t.pk_candidata or "-" }}` | `{{ t.codepage_nombre }}` (`{{ t.codepage_byte }}`) | {{ "sí" if t.tiene_memo else "no" }} | {{ "sí" if t.tiene_null_flags else "no" }} | {{ t.advertencias | length }} |
 {% endfor %}
 {% else %}
-No se encontraron tablas `.DBF` legibles en la ruta analizada.
+No se analizaron tablas `.DBF` en esta corrida.
 {% endif %}
 
 ## 3. Codepages detectados
@@ -41,7 +44,7 @@ No se encontraron tablas `.DBF` legibles en la ruta analizada.
 Sin codepages registrados.
 {% endif %}
 
-## 4. Relaciones persistentes (.DBC)
+## 4. Relaciones persistentes, vistas y Stored Procedures (.DBC)
 
 {% if informe.datos.relacion %}
 | DBC | Tabla padre | Tabla hija | Expresión padre | Expresión hija | RI |
@@ -53,12 +56,39 @@ Sin codepages registrados.
 No se detectaron relaciones persistentes en contenedores `.DBC`.
 {% endif %}
 
-## 5. Vistas y Stored Procedures (.DBC)
-
 - **Vistas:** {% if informe.datos.vista %}{% for v in informe.datos.vista %}`{{ v.nombre }}`{% if not loop.last %}, {% endif %}{% endfor %}{% else %}ninguna{% endif %}.
 - **Stored procedures:** {{ informe.datos.stored_procedures | length }} encontrados{% if informe.datos.stored_procedures %} (LOC totales: {{ sp_loc_total }}){% endif %}.
 
-## 6. Riesgos detectados
+## 5. Código y lógica (`.PJX` / `.PRG`)
+
+{% if informe.logica.prg %}
+| Programa | Ruta | LOC | Procedimientos | Funciones | Clases |
+|---|---|---:|---:|---:|---:|
+{% for p in informe.logica.prg -%}
+| `{{ p.nombre }}` | `{{ p.ruta_relativa }}` | {{ p.loc }} | {{ p.procedimientos_count }} | {{ p.funciones_count }} | {{ p.clases_count }} |
+{% endfor %}
+
+- **Directivas `#INCLUDE`:** {{ informe.logica.include | length }} ({{ includes_resueltos }} resueltas, {{ includes_no_resueltos }} no resueltas).
+- **Llamadas registradas:** {{ informe.logica.llamada | length }}.
+{% else %}
+No se analizaron programas `.PRG` en esta corrida.
+{% endif %}
+
+## 6. Top 10 por complejidad y dependencias
+
+{% if graph.top_complejidad %}
+Fórmula de score: `{{ graph.formula_complejidad }}`
+
+| # | Nodo | Tipo | LOC | Ciclomática | Fan-In | Fan-Out | Riesgos (A/M) | Score |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+{% for n in graph.top_complejidad -%}
+| {{ loop.index }} | `{{ n.id }}` | `{{ n.tipo }}` | {{ n.loc }} | {{ n.complejidad_ciclomatica }} | {{ n.fan_in }} | {{ n.fan_out }} | {{ n.riesgos_alta }}/{{ n.riesgos_media }} | **{{ n.complejidad_score }}** |
+{% endfor %}
+{% else %}
+Sin nodos con métricas de complejidad en esta corrida.
+{% endif %}
+
+## 7. Riesgos detectados
 
 {% if informe.riesgos.hallazgo %}
 | Severidad | Categoría | Archivo | Descripción | Recomendación |
@@ -70,7 +100,7 @@ No se detectaron relaciones persistentes en contenedores `.DBC`.
 No se detectaron riesgos en los archivos analizados.
 {% endif %}
 
-## 7. Archivos no soportados o ilegibles
+## 8. Archivos no soportados o ilegibles
 
 {% if informe.no_soportado.motivo %}
 | Motivo | Cantidad |
