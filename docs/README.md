@@ -7,6 +7,7 @@ Este directorio guarda **evidencia y guías de uso**. Las decisiones y especific
 | Ruta | Qué contiene | Se completa en |
 |---|---|---|
 | `metricas/plantilla.md` | Plantilla de medición (baseline manual vs asistido + costo IA) | S7 y S11 |
+| `metricas/registro-horas.md` | Recuento acumulado de horas reales trabajadas por sesión y sprint | S1–S12 |
 | `metricas/protocolo.md` | Protocolo de captura de baseline y golden files | S7 |
 | `metricas/evidencia/` | Capturas, exportaciones y anexos de la captura | S7 |
 | `sprints/plantilla.md` | Bitácora semanal y guion de demo | S1–S12 |

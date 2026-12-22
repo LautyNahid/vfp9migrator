@@ -27,7 +27,7 @@
 
 | Día | Horas | Qué se hizo | Bloqueos |
 |---|---|---|---|
-| Dom (2026-12-13) | — (sesión asistida) | Definición de regla del proyecto, cierre de `PD-01..03/05/06`, contratos, fixtures, esqueleto `tooling/` + `web/`, suite de tests y `verify.ps1` | `docker` no instalado en la máquina (no requerido hasta S5–S6; `docker-compose.yml` validado por YAML) |
+| Dom (2026-12-13) | 3,00 h | Definición de regla del proyecto, cierre de `PD-01..03/05/06`, contratos, fixtures, esqueleto `tooling/` + `web/`, suite de tests y `verify.ps1` | `docker` no instalado en la máquina (no requerido hasta S5–S6; `docker-compose.yml` validado por YAML) |
 
 ## Demo (guion y resultado)
 

@@ -27,7 +27,7 @@
 
 | Día | Horas | Qué se hizo | Bloqueos |
 |---|---|---|---|
-| Sáb (2026-12-19) | — (sesión asistida) | Instalación de Python 3.12 + Node.js LTS local, implementación modular (`codepages.py`, `fpt.py`, `dbf.py`, `dbc.py`, `models.py`, `data_analyzer.py`, `report.py`, `cli.py`), tests unitarios/contrato/determinismo y validación real sobre `E:\vfp\Samples\Tastrade\Data` | Python 3.12 y Node.js no estaban instalados en la máquina; resuelto con `winget`. `Tastrade` en VFP 9 solo incluye `Data/` + `Bitmaps/` (suficiente para S2, S5 y S6; falta app `.pjx`/`.prg`/`.scx` para S3–S4) |
+| Sáb (2026-12-19) | 0,95 h (21:54–22:50) | Instalación de Python 3.12 + Node.js LTS local, implementación modular (`codepages.py`, `fpt.py`, `dbf.py`, `dbc.py`, `models.py`, `data_analyzer.py`, `report.py`, `cli.py`), tests unitarios/contrato/determinismo y validación real sobre `E:\vfp\Samples\Tastrade\Data` | Python 3.12 y Node.js no estaban instalados en la máquina; resuelto con `winget`. `Tastrade` en VFP 9 solo incluye `Data/` + `Bitmaps/` (suficiente para S2, S5 y S6; falta app `.pjx`/`.prg`/`.scx` para S3–S4) |
 
 ## Demo (guion y resultado)
 
